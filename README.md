@@ -115,6 +115,26 @@ python -m pytest tests/
 engine. CI runs the suite on Python 3.8 / 3.10 / 3.12 / 3.13 on every push and pull
 request to `main`.
 
+## FAQ
+
+**What is PyCalc Pro?**
+A high-performance Python math engine for AI systems: arithmetic, transcendental functions, physics, unit conversion and sequences behind one `PyCalcAI` interface, with a safe AST expression evaluator, batch processing and optional Numba/GPU acceleration.
+
+**Is PyCalc Pro safe to run LLM-generated expressions?**
+Expressions are parsed with `ast.parse` and evaluated by a whitelisted AST walker — numbers, arithmetic operators, a fixed function table and constants — not `eval`.
+
+**Does PyCalc Pro need NumPy, Numba or CuPy?**
+`numpy`, `scipy` and `pint` are runtime dependencies. `numba` and `cupy` are optional accelerators; without them every operation still works through the NumPy/Python fallback.
+
+**How do I install PyCalc Pro?**
+`pip install git+https://github.com/lw-xiong/pycalc-pro.git`, or clone the repo and run `pip install -e .`.
+
+**Is there a CLI?**
+Yes: `pycalc compute "2 + 3 * 4"`, `pycalc math power 2 10`, `pycalc physics kinetic_energy 10 20`, `pycalc units 100 kg lb`, `pycalc sequence fibonacci 8`.
+
+**What license is PyCalc Pro?**
+BSD 3-Clause.
+
 ## License
 
 BSD 3-Clause. See `LICENSE`.
