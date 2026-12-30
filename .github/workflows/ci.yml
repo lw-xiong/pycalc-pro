@@ -38,3 +38,6 @@ jobs:
       - name: Run test suite
         run: |
           python -m pytest tests/
+
+      - name: Check README numbers
+        run: python3 scripts/check_readme.py
