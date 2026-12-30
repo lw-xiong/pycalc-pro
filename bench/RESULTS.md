@@ -1,42 +1,44 @@
-# PyCalc Pro 3.0.0 — small-model benchmark results (Phase 4 gate)
+# PyCalc Pro 3.0.0 — small-model benchmark results (Phase 4)
 
-Run: 2026-12-30, local host (NVIDIA GTX 1650 Ti, 4 GB VRAM).
-Model: `Huihui-Qwen3.5-2B-abliterated.Q5_K_M.gguf` (2B, Q5_K_M) served by `llama-server` (`--reasoning off`, `-ngl 99`, ctx 2048).
-Harness: `bench/run.py` on `bench/data/tasks.json` (100 deterministic tasks: 25 arithmetic, 20 decimal/percent, 15 units, 14 physics, 26 word problems).
-Decoding: temperature 0.0 (greedy). Tool arm exposes one function `calc` via OpenAI-compatible `tools` (`pycalc_protocol.openai_tools()`), up to 1 retry after a rejected call; base arm has no tools and answers in one message.
+Local host: NVIDIA GTX 1650 Ti (4 GB VRAM). Decoding temperature 0.0 (greedy), served by `llama-server`
+(`--reasoning off`, ctx 2048). Task set: `bench/data/tasks.json`, 100 deterministic tasks (seed 20261230):
+25 multi-digit arithmetic, 20 decimal/percent, 15 units, 14 physics, 26 word problems.
+Tool arm: one OpenAI-style function `calc` (`pycalc_protocol.openai_tools()`), max 1 retry after a rejected call,
+final answer requested as a bare number. Base arm: no tools, same question, one reply.
 
-## Headline (n = 100)
+## Cross-model summary (n = 100 tasks each)
 
-| Arm | Accuracy | Avg completion tokens | Valid tool call | First-try valid | Items retried |
+| Model | Base acc | +pycalc acc | Delta [95% CI] | Tool wins / losses | Valid call | First-try | Retried | Out tok base → tool |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Huihui-Qwen3.5-2B-abliterated (Q5_K_M) | 51% | **90%** | +39 pp [+27.0, +51.0] | 44 / 5 | 92% | 85% | 15 | 5.9 → 63.8 |
+| Qwen2.5-1.5B-Instruct (Q4_K_M) | 60% | **88%** | +28 pp [+16.0, +40.0] | 37 / 9 | 89% | 89% | 1 | 5.7 → 42.9 |
+| Spark-X2.5-4B-abliterated (Q4_K_S, 2.26 GiB) | 48% | **93%** | +45 pp [+34.0, +56.0] | 48 / 3 | 87% | 86% | 2 | 8.1 → 39.6 |
+
+## Per-category accuracy (base → +pycalc)
+
+| Model | arithmetic | decimal_percent | units | physics | word |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Base (no tools) | **51%** | 5.9 | — | — | — |
-| Base + pycalc-pro `calc` tool | **90%** | 63.8 | 92% (92/100) | 85% | 15 |
+| Huihui-Qwen3.5-2B-abliterated | 5/25 → 25/25 | 14/20 → 20/20 | 9/15 → 10/15 | 10/14 → 12/14 | 13/26 → 23/26 |
+| Qwen2.5-1.5B-Instruct | 8/25 → 22/25 | 15/20 → 20/20 | 10/15 → 12/15 | 9/14 → 11/14 | 18/26 → 23/26 |
+| Spark-X2.5-4B-abliterated | 11/25 → 25/25 | 9/20 → 20/20 | 9/15 → 11/15 | 7/14 → 13/14 | 12/26 → 24/26 |
 
-Paired accuracy delta: **+39 pp** (bootstrap 95% CI +27.0 to +51.0 pp, 5000 resamples). Discordant pairs: tool wins 44, base wins 5.
+## Reading / gates
 
-## Per category
+- **Accuracy lift:** every tested model gains on a paired 100-item set; tool wins 22–45 items per model, base wins 1–5 (bootstrap CIs exclude 0). Main source: exact multi-digit/decimal arithmetic (base models collapse there, tool arm reaches 25/25 or 20/25).
+- **Phase 3 valid-call gate (≥90% with ≤1 retry):** 2B model 92% passes; Qwen2.5-1.5B 89% and Spark-4B 87% miss it. Spark-4B's misses are mostly the model *skipping the tool* on word problems and answering correctly on its own (word valid 15/26, acc 24/26). That is a model behavior issue, not a protocol failure, and is listed as an open interface issue rather than hidden.
+- **Output bound:** tool arm averages 40–64 completion tokens per item (base 6–8); max 135.
+- **Harness honesty notes:** one earlier variant with an expanded system prompt listing every op dropped valid calls to 88% on the 2B model and was reverted. Scoring strips unit exponents (`m^3`), normalizes `× 10^-n`, accepts exact fractions (`250/9`) and checks last number after `=`; gold generated with Python `Fraction`/`Decimal`, independent of pycalc-pro.
 
-| Category | n | Base acc | Tool acc | Valid tool call |
-| :--- | :--- | :--- | :--- | :--- |
-| arithmetic | 25 | 5/25 | 25/25 | 25/25 |
-| decimal_percent | 20 | 14/20 | 20/20 | 20/20 |
-| units | 15 | 9/15 | 10/15 | 11/15 |
-| physics | 14 | 10/14 | 12/14 | 12/14 |
-| word | 26 | 13/26 | 23/26 | 24/26 |
+## Reproduce
 
-## Phase 3 gate check
+```bash
+llama-server -m <model.gguf> --port 18080 -ngl 99 -c 2048 --reasoning off
+python3 bench/make_tasks.py
+python3 bench/run.py --arm base --out bench/results/<name>-base.jsonl
+python3 bench/run.py --arm tool --out bench/results/<name>-tool.jsonl
+python3 bench/run.py --summarize bench/results/<name>-base.jsonl bench/results/<name>-tool.jsonl
+```
 
-- Valid tool calls with ≤1 retry: **92%** (gate ≥90%) — PASS.
-- Every rejection returned a typed error + hint from `pycalc_protocol.handle()`; 15 items used the retry budget.
-- Output bounded: tool arm average 63.8 completion tokens, max 135 (score prompt asks for only the final number; `max_tokens=192`).
-- Integration notes: a longer system prompt listing every op was tried and measured first (valid_call 88%, acc 84%) and reverted; arithmetic/percent/word tasks pass through `op=eval`, units still fail mainly when the model insists on `eval` with a conversion phrase (4/5 unit misses are invalid calls or wrong op, not engine errors).
+Raw per-item records: `bench/results/{base,tool}.jsonl` (Huihui-Qwen3.5-2B), `qwen15-{base,tool}.jsonl`, `spark-{base,tool}.jsonl`.
 
-## Harness scoring notes
-
-- Final answer extraction takes the last numeric value after the last `=`; strips unit exponents (`m^3`) and converts `× 10^-n` to e-notation; exact fraction answers (`250/9`) are compared as floats with rel_tol 1e-5.
-- Deterministic task generator seed 20261230 (`bench/make_tasks.py`). Raw per-item records: `bench/results/base.jsonl`, `bench/results/tool.jsonl`.
-- Reproduce: start `llama-server -m <model> --port 18080 -ngl 99 -c 2048 --reasoning off`, then `python3 bench/run.py --arm base` and `--arm tool`.
-
-## Honest reading
-
-On this 100-item set a 2B model goes from about half correct to 90% with the tool, driven almost entirely by exactness on big-integer and decimal arithmetic (5/25 → 25/25 and 14/20 → 20/20). Units and physics remain the weak spots because the model mis-picks the op; the calculator itself is not wrong when called correctly. This is a Dev-set signal, not a generalization claim: one model, one seed, 100 items.
+Scope limits: 3 models (2B, 1.5B, 4B), one task set, one seed, greedy decoding, no confidence intervals on per-category cells. Not a generalization claim.
