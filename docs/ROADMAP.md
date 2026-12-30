@@ -1,94 +1,168 @@
-# pycalc-pro roadmap: the exactness coprocessor for small LLMs
+# PyCalc Pro 3.0.0 — grounded roadmap
 
-## The problem we are solving
-
-Small LLMs (1–8B) are bad at math for five measurable reasons, not because they "can't reason":
-
-1. **Tokenization destroys place value.** `1234` becomes `["1","234"]` or `["123","4"]`; digit-level arithmetic over these tokens is unreliable.
-2. **They compute in latent space with no exactness.** Float-ish guesses, silent rounding (0.1 + 0.2), impossible magnitudes (2^64 off by 10^12), confident wrong answers.
-3. **They never verify.** A wrong number costs the same tokens as a right one; there is no second pass.
-4. **Error compounds across steps.** A word problem is 4–8 dependent operations; one bad digit poisons the answer.
-5. **They are sloppy about units, domains, and syntax.** Mixing kg and km/h, deg/rad, `^` vs `**`, unicode minus, percentages, scientific notation.
-
-**Positioning:** pycalc-pro is not another math library. It is the reliable numeric coprocessor you give a small model so it stops doing arithmetic itself: exact in, verified out, callable in one tool call, zero-dependency by default.
-
-**Design laws**
-
-- Exact by construction: `Fraction`/`Decimal`/symbolic first, float only at print time.
-- Verify, don't trust: every result carries the canonical expression, exact value, steps, and a dimension check.
-- Forgiving input, strict output: accept LLM-shaped math (`^`, `3x`, `20%`, `5 km/h`, unicode minus), emit one stable JSON shape.
-- Zero-weight core: stdlib-only. Numba/CuPy/SymPy are optional extras, never requirements.
-- Claims are measured: no README number ships without a script that reproduces it.
+Status: proposed. Supersedes the v1 roadmap (same file, previous commit). Everything below was checked against
+the repo at `d96479a`, a clean venv, and the published PyPI artifact; claims without a check are marked as such.
 
 ---
 
-## Phase 0 — Truth pass (days, not weeks)
+## 1. Audit of what exists (evidence, not vibes)
 
-Goal: every public claim is true before adding anything.
+Repo at `d96479a`: **6,530 LOC** (src+tests), 72 test assertions, 3 runtime deps (`numpy`, `scipy`, `pint`).
 
-- [ ] Delete or implement the C++/GPU claims. No `.cpp/.cu` exists; drop "C++ extension" and "GPU tiers" from code, docstrings, README, and the profile card until real.
-- [ ] Publish `2.1.0` to PyPI from current main (the published `2.0.2` is broken: imports `core`/`interface` top-level, `import pycalc_pro` fails).
-- [ ] Fix the CLI: honor argv subcommands as documented, exit cleanly on EOF (current REPL loops forever printing `Unknown command: EOF`).
-- [ ] Delete dead acceleration layers from the core path (`cpp_bridge.py` phantom code) — or move behind a verified optional extra.
-- [ ] CI badge truth: test matrix green on 3.10/3.12/3.13, `pip install pycalc-pro` smoke test from a clean wheel.
-- [ ] Gate: fresh venv, `pip install pycalc-pro`, `python -c "from pycalc_pro import PyCalcAI"` and one CLI call pass on PyPI artifact (not editable install).
-
-## Phase 1 — Exactness core (1–2 weeks)
-
-Goal: the engine cannot silently produce a wrong number.
-
-- [ ] `value.py`: one result type `CalcResult{ok, exact, approx, expr, unit, steps, notes}`. Arithmetic in `Fraction`/`Decimal` with configurable precision; irrational/symbolic via optional SymPy, else high-precision Decimal.
-- [ ] `parse.py`: tolerant normalizer + safe AST parser. Handles `^`, implicit multiplication `3x`, `%`, `×÷−`, thousands separators, sci notation `1.2e-3`, units (`5 kg`, `9.81 m/s^2`), degrees vs radians with explicit policy, and returns `ParseError{hint, position}` written for an LLM to retry correctly.
-- [ ] Dimensional analysis: every physics op checks dimensions via pint (or a small built-in dimension table) and reports `unit` plus mismatch errors that name the expected dimension.
-- [ ] `verify.py`: `check(claim, context)` — given a model's asserted number/unit/formula, return pass/fail + exact value. This is the killer feature for self-correction loops.
-- [ ] Killing old float paths: calculator math ops return exact when inputs are rational; float formatting uses significant figures and never hides rounding (`approx` field carries float when it differs).
-- [ ] Property + differential tests: Hypothesis-generated expressions vs SymPy/Fraction; 10k random expressions, zero mismatches; fuzz `parse`/`compute` with garbage, zero uncaught exceptions.
-- [ ] Gate: 100% exact on generated rational arithmetic suite; 0 crashes on fuzz corpus; every op tested against an independent oracle.
-
-## Phase 2 — The small-LLM interface (2 weeks)
-
-Goal: a 1B model can use it reliably in one call.
-
-- [ ] One tool: `calc(request)` with a tiny stable JSON schema (MCP + OpenAI/Anthropic tool definitions generated from one source). Ops: `eval`, `solve`, `convert`, `physics`, `verify`, `batch`. Unknown op → error listing valid ops.
-- [ ] Token-efficient responses: answer first, then exact/approx/steps only if asked (`detail: "number" | "steps"`). Target < 40 output tokens for scalar mode.
-- [ ] Batch + chain: multiple expressions in one call; `steps` returns intermediate values with labeled variables so the model can reuse them (`x1`, `x2`).
-- [ ] `solve`: linear equations, systems, quadratic, units conversion, percentage/proportion, sequence and stats helpers — the top-20 primitives from real word-problem failure logs, not the long tail.
-- [ ] MCP server + recipes: llama.cpp / Ollama / LM Studio / vLLM tool-calling snippets; system-prompt line: "Use calc for every numeric step; never compute mentally."
-- [ ] Gate: schema valid under OpenAI/MCP validators; end-to-end tool call works with Ollama or llama.cpp locally on a 1–3B model.
-
-## Phase 3 — Make the model use it (2–3 weeks)
-
-Goal: measurable lift on real small models.
-
-- [ ] `bench/`: eval harness. Task sets: GSM8K-style word problems (300-item subset), unit/dimensional problems, exact arithmetic traps (0.1+0.2, big ints, percentages), physics formula problems, expression repair. Models: Qwen2.5/3 0.5–3B, Llama 3.2 1B/3B, Phi-3.5-mini, Gemma 2B.
-- [ ] Run two arms per model: base vs base + calc tool (same prompts/temperature; tool-call retry on structured error up to 1 retry).
-- [ ] Failure log analytics: categorize every remaining failure (wrong tool call, ignored result, bad setup, parser reject) and fix the top cause in `parse.py` / tool docs, not by prompting around it.
-- [ ] Numbers recorded in `bench/RESULTS.md` with exact commands and seeds.
-- [ ] Gate: published table of base vs +calc accuracy and tool-call reliability; at least one model shows clear lift and none regress on plain arithmetic.
-
-## Phase 4 — Ship the claim (1 week)
-
-- [ ] PyPI release `2.2.0` (zero-dep core; extras `[symbolic]`, `[numba]`, `[gpu]` only if real), CLI, MCP server, tool JSON.
-- [ ] README rewritten around the benchmark table and a 5-line integration example; the hook becomes the measured lift, not adjectives.
-- [ ] Profile card copy updated to the verified claim only.
-- [ ] Reproducibility: `make bench` from clean clone; CI publishes wheel + runs the install smoke test; release notes carry benchmark numbers.
-
----
-
-## Success criteria (what "does what it claims" means)
-
-| Claim | Metric |
+| Finding | Evidence |
 | :--- | :--- |
-| Exact arithmetic | 100% of generated rational/Decimal suite exact; `approx` differs only when documented |
-| Robust parsing | ≥ 95% of real LLM-shaped math strings parse first try; every rejection returns a fixable `hint` |
-| Units/physics | Dimension mismatch caught 100% of the time on test corpus |
-| Verification | `verify` catches injected wrong numbers in ≥ 99% of cases |
-| Small-LLM lift | Measurable accuracy gain on the bench for 1–3B models; tool-call success > 90% with ≤ 1 retry |
-| Footprint | stdlib-only install, import < 100 ms, scalar eval < 5 ms p95 |
-| Honesty | Every README/profile number generated by a committed script |
+| Dependency weight for 0.01 ms work | clean venv with deps = **188 MB**; `import pycalc_pro` = **0.70 s**; `compute` p50/p95 = **0.006 / 0.010 ms** on 3,781 expressions |
+| Float noise leaks to users | `compute("0.1 + 0.2")` → `0.30000000000000004`; `sqrt(2)**2` → `2.0000000000000004`; `1e308*10` → `inf` silently |
+| Degree/radian contract is wrong for LLMs | `sin(90)` → `1.0` (degrees), `sin(pi/2)` → `0.0274`; no way to say which system you meant |
+| LLM-shaped input fails immediately | `2^10` → `Error: <class 'ast.BitXor'>`; `20% of 50` → syntax error; `5 km/h in m/s` → syntax error |
+| Error contract is poisonous for tools | methods return `Union[float, str]`; failures are strings like `"Error: division by zero"` that flow through `compute()` as if values; no codes, no hints |
+| PyPI artifact is broken | `pip install pycalc-pro` (2.0.2, latest) installs top-level `core`/`interface`; `import pycalc_pro` fails; CLI dies on relative import |
+| CLI is broken and does not match README | README documents `pycalc compute "2 + 3 * 4"`; CLI ignores argv, starts `cmd.Cmd` REPL, and on EOF loops forever printing `Unknown command: EOF` |
+| Acceleration is fiction | docstrings say "PHASE 3 OPTIMIZED with C++ and GPU acceleration"; `cpp_bridge.py` is a NumPy stand-in for an unshipped `libphysics_complete.so`; `gpu_accelerator.py` needs CuPy that is never installed; no `.c/.cpp/.cu` exists |
+| Surface is huge and unverified | 71 math ops + 73 physics ops + 20+ unit ops + sequences; total test assertions = 72; 17 bare `except:` blocks; caches/memory pools/perf monitor ahead of any benchmark |
+| Safety baseline is decent but accidental | AST allowlist in `evaluator.py` blocks attribute access, imports, lambdas, comprehensions, `eval`; tested probes all rejected. No resource bounds: `9**9**9`, `factorial(10**6)`-scale powers, `1e308*10` are not guarded |
 
-## Non-goals
+### Salvage list for 3.0.0
 
-- Not a CAS or a competitor to SymPy/Wolfram.
-- No CUDA/C++ until there is a benchmark that proves the fallback insufficient.
-- No long-tail domain math; only the primitives small models actually miss.
+**Keep (rewrite, don't copy):**
+- The idea of a small safe AST evaluator (allowlist, no `eval`) — rewritten with spans, typed errors, exact numerics.
+- The physics formula catalogue as a *checklist*: each formula must be re-derived, given dimensions and a numeric oracle before it enters 3.0.0. Unverified formulas are dropped.
+- Sequence logic (fib/primes) and `utils/constants.py` as seed data.
+- The existing 72 tests as regression seeds (rewritten against the new contract).
+- Name `pycalc-pro` / import `pycalc_pro` / CLI `pycalc`.
+
+**Drop entirely:**
+- `core/calculator.py` (960 LOC engine + "Phase 3" wiring), `core/cpp_bridge.py`, `core/gpu_accelerator.py`, `core/performance.py`, `utils/memory_pool.py`, `utils/cache.py`, all NumPy/Numba/SciPy code paths and dependencies, the `cmd.Cmd` CLI, the `Union[float, str]` return contract, the old 2.x packaging.
+- Compat: thin `PyCalcAI` alias to the new `Calc` class for one major release; no behavior-compat promise for old methods.
+
+---
+
+## 2. Critique of the v1 roadmap (what I got wrong)
+
+1. **"Zero-dep core" was stated but the package layout didn't enforce it.** `numpy/scipy/pint` were runtime deps, and the v1 doc still imagined physics on NumPy. 3.0.0 makes the boundary a hard rule: **core = stdlib only**; `units` (pint) and `symbolic` (sympy) are optional extras; `numpy/scipy/numba/cupy` are not extras, they are gone until a benchmark justifies them.
+2. **"`verify` is the killer feature" was an asserted insight, not a tested one.** The literature (PAL, Gao et al. 2023: execution-aided prompting beats CoT by wide margins) says execution helps, but the dominant small-model failure is often turning the word problem into the *right expression* — a calculator cannot fix a wrong setup, and a calculator-only tool gave Codex only +2.3 pp on GSM8K in PAL's ablation (vs +15 pp for code). Measure where errors actually live before promising a fix.
+3. **Ignored the competition.** The "exact calculator MCP for LLMs" slot is crowded: `calc-mcp-server`, `jiheng-mcp`, `mcp-abacus`, `mcp-server-mathematica`, `math-mcp` (all active, most with exact rationals, steps, MCP). "Another exact calculator" is not a wedge. The open gap is **a tool engineered for 1–8B model tooling** (forgiving input, repairable errors, bounded output, text-protocol fallback when the chat template has no tool calling) **with a published small-model benchmark**.
+4. **Timelines were fantasy.** "Days", "1–2 weeks" per phase for a rewrite + eval harness + model matrix is not credible solo. Phases below are gated by evidence, with rough session estimates and no calendar promises.
+5. **Missing resource-safety and security requirements.** A tool that eats model-generated strings needs caps: expression length, exponent magnitude, factorial size, digit/size limits, Decimal precision cap, no loops in expressions. Tool output is data, never instructions.
+6. **Missing the repair loop as a first-class metric.** Parse errors are expected with small models; the question is whether the tool's error output lets a 1–3B model fix it in one retry. That needs a gate, not a hope.
+7. **Benchmark design was underspecified** (no paired design, no seeds, no confidence intervals, no kill criterion). A 300-item GSM8K subset with greedy decoding and tool-call variance produces noise; report paired deltas with CIs and a decision rule.
+8. **Symbolic scope was vague.** "SymPy optional" without a boundary invites CAS creep. Core is numeric + exact rational/Decimal; symbolic only for radicals/simplification behind the extra, never required for core ops.
+
+What stays valid from v1: truth pass first, exactness-first numeric model, LLM-shaped parser, one tool, benchmark-backed claims, kill the C++/GPU fiction.
+
+---
+
+## 3. Product definition for 3.0.0
+
+**One sentence:** pycalc-pro is the exact numeric coprocessor that small language models (≤8B) can actually drive: forgiving math parsing, exact rational/Decimal results, repairable typed errors, bounded output, and a measured accuracy lift on a published benchmark.
+
+**Who it is for:** people running 1–8B models locally (Ollama, llama.cpp, vLLM, MLX) and agent builders who need deterministic math without shipping 188 MB of SciPy.
+
+**What it is not:** a CAS, a numerical library for humans, a CUDA toolkit, or an agent framework.
+
+### Hard contracts
+
+- **Result object** (never a bare float or a string):
+  ```python
+  CalcResult(ok: bool, value: str | int | None, exact: bool, approx: float | None,
+             expr: str, unit: str | None, steps: list[Step], warnings: list[str])
+  CalcError(code: str, message: str, hint: str, span: tuple[int, int] | None)
+  ```
+- **Precision:** ints arbitrary precision; rationals exact (`Fraction`); decimal inputs exact (`Decimal`, default 34 digits, configurable); `sqrt/exp/ln/sin/...` exact only when trivially exact (e.g. `sqrt(4)`, `sin(0)`), otherwise high-precision Decimal with `exact=False`; float output only when explicitly requested. Never print `0.30000000000000004` for `0.1+0.2`.
+- **Angles:** `deg`/`rad` explicit or default documented once; `sin(pi/2)=1` works.
+- **Errors for LLMs:** stable codes (`PARSE`, `DOMAIN`, `UNIT`, `DIV_ZERO`, `TOO_LARGE`, `UNKNOWN_NAME`), one-line message, a `hint` naming the likely intended form, and a source span. Tool calls never raise.
+- **Resource bounds:** max expression length, max exponent magnitude, max factorial argument, max Decimal precision, no iteration constructs. Bounds return `TOO_LARGE` with a hint, never hang.
+- **Zero weight:** stdlib-only core; extras `[units]` and `[symbolic]`; drop Python < 3.10; import target < 50 ms.
+
+---
+
+## 4. Architecture
+
+```
+pycalc_pro/
+  __init__.py        # exports Calc, CalcResult, CalcError, __version__; imports nothing heavy
+  numeric.py         # exact value model, coercion, formatting (sig figs, fractions, units)
+  parse.py           # tolerant normalizer + safe AST parser with spans (no eval)
+  ops.py             # arithmetic, functions, stats, combinatorics (each with canonical expr)
+  sequences.py       # primes, fibonacci, gcd/lcm, factorization
+  physics.py         # curated formulas + dimension metadata (small, each oracle-tested)
+  units.py           # optional pint adapter + tiny builtin dimension checks
+  verify.py          # check a claimed number/unit/equation against recomputation
+  protocol.py        # single source of truth for: JSON schema, MCP tool def, text protocol
+  cli.py             # `pycalc "expr"`, `pycalc verify ...`; piped stdin safe; no REPL loop bug
+  mcp_server.py      # stdio MCP server over protocol.py
+bench/               # eval harness + datasets + results (outside package)
+docs/                # this file, precision contract, benchmark method
+```
+
+**Differentiators implemented in code, not README:**
+1. `parse.py` normalizes LLM math (`^`, `×÷−`, `3x`, `%`, `20% of 50`, `5 km/h in m/s`, percent change, comma thousands, `1.2e-3`, unicode).
+2. `protocol.py` emits OpenAI/Anthropic/MCP schemas plus a plain-text `<<calc: expr>>` fallback for models with no tool-calling template.
+3. `verify` + `steps` let a harness close the loop: model proposes → pycalc checks → retry with hint.
+4. Bounded, canonical, short outputs (<40 tokens for scalar answers).
+
+---
+
+## 5. Phases and gates
+
+Rough effort in focused work sessions; gates are binary and must be shown before moving on.
+
+### Phase 0 — Truth pass and freeze (1–2 sessions)
+- Tag current main as `v2-legacy`; delete or correct false C++/GPU/performance claims in README, docstrings, and profile card immediately.
+- Publish whatever is true as `2.1.1` only if trivial; otherwise leave a PyPI note and ship 3.0.0 later.
+- Fix CLI EOF loop as stopgap (does not block 3.0.0).
+- **Gate:** README/description contains no claim not backed by a file or test; `pip install` from PyPI either works or is explicitly documented as broken on the README banner until 3.0.0.
+
+### Phase 1 — Exact numeric core + parser (4–6 sessions)
+- `numeric.py`, `parse.py`, `ops.py` arithmetic/functions core, typed errors, bounds.
+- Differential/property tests vs Python `fractions`/`decimal` and an independent oracle (stdlib `math` + precomputed values; SymPy only as a test-time dev tool, not a runtime dep).
+- Fuzz corpus: malformed, adversarial (`9**9**9`, `factorial(10**6)`, `1e999999`, deeply nested parens, 100 KB expressions, NaN/Infinity literals).
+- **Gate:** 100% exact on generated rational/decimal suite; 0 uncaught exceptions on fuzz corpus; `0.1+0.2 == "0.3"`, `2^10 == 1024`, `20% of 50 == 10`, `sin(pi/2) == 1`; p95 scalar eval < 2 ms; import < 50 ms; stdlib-only install.
+
+### Phase 2 — Ops surface + physics/units (4–6 sessions)
+- Curate to top primitives: expressions, percentages/ratios, stats, roots/logs/trig, combinatorics, sequences, units via `[units]`; physics formulas only when each has dimensional metadata, citation, and oracle test.
+- Whatever of the 73 old physics formulas has no test is dropped; rewrite ~15–25 high-value ones first (mechanics, energy, EM, thermo, relativity).
+- `verify.py`: numeric/unit/expression claim checking.
+- **Gate:** every public op has at least one oracle test and a declared dimension; unit mismatch errors 100% caught on corpus.
+
+### Phase 3 — AI protocol + repair loop (3–5 sessions)
+- `protocol.py`, `mcp_server.py`, text protocol, `cli.py`; one tool `calc` (ops: `eval`, `solve`, `convert`, `physics`, `verify`, `batch`, `help`).
+- Integration test with Ollama or llama.cpp on a 1–3B model in this host's GPU class (or CPU fallback): tool-call → parse → retry.
+- **Gate:** ≥90% valid tool calls on 100 scripted prompts with ≤1 retry; every rejection carries a usable hint; output token count measured and bounded.
+
+### Phase 4 — Benchmark harness and report (5–8 sessions, model-time dominated)
+- `bench/`: datasets — GSM8K-style word problems (subset), GSM-HARD-style large-number variants, arithmetic-trap set, unit/dimensional set, formula/plug-in set, expression-repair set.
+- Models: at least 4 open small models across 0.5–3B (e.g. Qwen2.5/3 0.5B–3B, Llama 3.2 1B/3B, Phi-3.5-mini, Gemma 2B) sized to the 4 GB VRAM (GTX 1650 Ti) constraint; run via Ollama/llama.cpp.
+- Paired arms: base vs base+calc (tool protocol per model template), greedy decoding fixed seed, ≥300 items per set, report accuracy, tool-call success, retries, delta with bootstrap CI.
+- Failure taxonomy from logs (wrong setup vs wrong arithmetic vs ignored tool vs bad call) driving parser/hint fixes; no prompt-only gaming.
+- **Gate:** reproducible `bench/RESULTS.md` with commands, seeds, CIs; decision rule: if no arm shows a CI-separated lift on ≥2 sets, do NOT claim a lift — fix the integration or narrow the positioning to "exactness/verification layer".
+
+### Phase 5 — Release 3.0.0 (2–3 sessions)
+- PyPI clean-room wheel test, MCP registry entry, CLI, README rewritten around measured results, profile card updated to verified claims only.
+- **Gate:** fresh venv `pip install pycalc-pro`, import, tool call and CLI verified from the published artifact; CI matrix 3.10/3.12/3.13 with fuzz + oracle tests; every claim in README linked to a test or `bench/RESULTS.md`.
+
+---
+
+## 6. Risks and known hard parts
+
+| Risk | Mitigation |
+| :--- | :--- |
+| Small models cannot emit valid tool calls at all (template limits) | text protocol fallback `<<calc: expr>>`, and test both arms in bench |
+| Wrong-setup errors dominate; calculator lift is small | measure error taxonomy first; position on exactness + verification where measured, not on "fixes all math" |
+| Crowded exact-calculator MCP space | differentiation must be small-model UX + published benchmark, not feature count |
+| Physics catalogue correctness | drop untested formulas; cite source per formula; dimensional metadata mandatory |
+| Symbolic/CAS creep | symbolic only behind `[symbolic]`; core never requires SymPy |
+| Benchmark noise at small n | paired design, CIs, published runs; no cherry-picked single run |
+| Model runtime on this host (4 GB VRAM (GTX 1650 Ti) / CPU) | 0.5–3B quantized models via llama.cpp; benchmark scope chosen to fit |
+| Two-repo drift (profile card vs reality) | update profile card only from `bench/RESULTS.md` and passing gates |
+
+## 7. Non-goals
+
+- CAS, calculus engines, ODEs, arbitrary symbolic algebra.
+- CUDA/C++ kernels until a benchmark proves the Python core is the bottleneck (it is not: 6 µs/eval).
+- Long-tail physics/unit domains.
+- Agent frameworks, prompt libraries, LLM clients.
+
+## 8. Definition of done for 3.0.0
+
+A small model running locally can call one tool, get an exact or explicitly-inexact answer with units and steps, recover from a typed error in one retry, and a committed benchmark report shows what that changed — on a stdlib-only package that is under 50 ms to import and does not lie in its README.
