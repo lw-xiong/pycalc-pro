@@ -208,8 +208,8 @@ class Parser:
                 if self.peek()[0] != "RP":
                     self.err(self.peek(), "missing closing ')'", "close the function call")
                 self.advance()
-                return self.node(("call", t[1].lower(), args, t[2]))
-            return self.node(("name", t[1].lower(), t[2]))
+                return self.node(("call", t[1], args, t[2]))
+            return self.node(("name", t[1], t[2]))
         if t[0] == "LP":
             self.advance()
             self.depth += 1

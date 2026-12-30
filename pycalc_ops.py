@@ -6,6 +6,8 @@ from decimal import Decimal, localcontext
 from fractions import Fraction
 
 import pycalc_numeric as nm
+import pycalc_physics as _phys
+import pycalc_units as _units
 from pycalc_parse import MAX_LEN, normalize, parse
 from pycalc_result import CalcError, CalcResult, EvalError
 
@@ -19,6 +21,8 @@ _FUNCS = (
     "min max gcd lcm factorial fact comb perm mod sign hypot"
 ).split()
 _CONSTS = ("pi", "e", "tau")
+_UNIT_FUNCS = ["convert"]
+_PHYS_NAMES = list(_phys.FUNCS)
 
 
 def _err(code: str, msg: str, hint: str = "", span=None):
@@ -443,7 +447,7 @@ def _call(name: str, args, span=None):
         with localcontext() as ctx:
             ctx.prec = nm.PREC + 15
             return nm.round_dec((nm.frac_to_dec(a) ** 2 + nm.frac_to_dec(b) ** 2).sqrt())
-    _err("UNKNOWN_NAME", f"unknown function '{name}'", "known functions: " + ", ".join(_FUNCS), span)
+    _err("UNKNOWN_NAME", f"unknown function '{name}'", "known functions: " + ", ".join(_FUNCS + _UNIT_FUNCS) + ", " + ", ".join(_PHYS_NAMES), span)
 
 
 def _root(x, k: int):
@@ -477,6 +481,23 @@ def _root(x, k: int):
 
 
 
+def _unit_node_to_str(node) -> str:
+    kind = node[0]
+    if kind == "name":
+        return node[1]
+    if kind == "num":
+        return node[1]
+    if kind == "un" and node[1] == "+":
+        return _unit_node_to_str(node[2])
+    if kind == "bin":
+        op = node[1]
+        if op in ("*", "/"):
+            return f"{_unit_node_to_str(node[2])} {op} {_unit_node_to_str(node[3])}"
+        if op == "**":
+            return f"{_unit_node_to_str(node[2])}^{_unit_node_to_str(node[3])}"
+    _err("PARSE", "unit argument must be a unit name or expression like km/h or m^2", "pass units without quotes, e.g. convert(5, km, m)")
+
+
 def _has_pi(node) -> bool:
     """True if the expression mentions pi — trig treats such angles as radians."""
     kind = node[0]
@@ -505,7 +526,7 @@ def _name_value(name: str, span=None):
             ctx.prec = nm.PREC + 5
             v = nm.dec_pi() * 2
         return nm.round_dec(v)
-    _err("UNKNOWN_NAME", f"unknown name '{name}'", "known constants: " + ", ".join(_CONSTS) + "; known functions: " + ", ".join(_FUNCS), span)
+    _err("UNKNOWN_NAME", f"unknown name '{name}'", "known constants: " + ", ".join(_CONSTS) + "; known functions: " + ", ".join(_FUNCS + _UNIT_FUNCS) + ", " + ", ".join(_PHYS_NAMES), span)
 
 
 def evaluate(node):
@@ -517,7 +538,7 @@ def evaluate(node):
             _err("PARSE", f"invalid number literal {lit!r}", "use digits, optional decimal point, optional e-notation")
         return v
     if kind == "name":
-        return _name_value(node[1], None)
+        return _name_value(node[1].lower(), None)
     if kind == "un":
         v = evaluate(node[2])
         return v if node[1] == "+" else (-v if not isinstance(v, Decimal) else -v)
@@ -538,14 +559,28 @@ def evaluate(node):
         return _BIN[op](a, b)
     if kind == "call":
         name, args, span = node[1], node[2], node[3]
-        if name in ("sin", "cos", "tan") and len(args) == 1 and _has_pi(args[0]):
+        lname = name.lower() if isinstance(name, str) else name
+        if lname == "convert":
+            if len(args) != 3:
+                _err("PARSE", f"convert() expects 3 argument(s) (value, from_unit, to_unit), got {len(args)}", "e.g. convert(5, km, m)", span)
+            val = evaluate(args[0])
+            fu = _unit_node_to_str(args[1])
+            tu = _unit_node_to_str(args[2])
+            return _units.convert(val, fu, tu)
+        if lname in _phys.FUNCS:
+            fn, lo, hi = _phys._FUNCS[lname]
+            if not (lo <= len(args) <= hi):
+                _err("PARSE", f"{name}() expects {lo}{'' if lo == hi else '..' + str(hi)} argument(s), got {len(args)}", f"call {name}() with SI arguments", span)
+            vals = [evaluate(a) for a in args]
+            return fn(*vals)
+        if lname in ("sin", "cos", "tan") and len(args) == 1 and _has_pi(args[0]):
             rad = evaluate(args[0])
             with localcontext() as ctx:
                 ctx.prec = nm.PREC + 15
                 deg = nm.frac_to_dec(rad) * Decimal(180) / nm.dec_pi()
-            return _trig_ratio(name, nm.round_dec(deg))
+            return _trig_ratio(lname, nm.round_dec(deg))
         vals = [evaluate(a) for a in args]
-        return _call(name, vals, span)
+        return _call(lname, vals, span)
     _err("INTERNAL", f"unknown node {kind!r}")
 
 
@@ -569,6 +604,11 @@ class Calc:
 
     def eval_many(self, expressions) -> list[CalcResult]:
         return [self.eval(e) for e in expressions]
+
+    def verify(self, claim, expression: str, rel_tol: float = 1e-9):
+        import pycalc_verify
+
+        return pycalc_verify.verify(claim, expression, self, rel_tol=rel_tol)
 
     def __call__(self, expression: str) -> CalcResult:
         return self.eval(expression)
