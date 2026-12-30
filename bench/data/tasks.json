@@ -318,7 +318,7 @@
   "id": 46,
   "category": "units",
   "prompt": "Convert 100 km/h to m/s.",
-  "answer": "27.77777777777777856726970640011131763458251953125",
+  "answer": "250/9",
   "expression": "convert(100, km/h, m/s)"
  },
  {
@@ -332,7 +332,7 @@
   "id": 48,
   "category": "units",
   "prompt": "Convert 100 kg to lb.",
-  "answer": "220.462262184877573645280790515244007110595703125",
+  "answer": "10000000000/45359237",
   "expression": "convert(100, kg, lb)"
  },
  {
@@ -360,7 +360,7 @@
   "id": 52,
   "category": "units",
   "prompt": "Convert 1 L to m^3.",
-  "answer": "0.001000000000000000020816681711721685132943093776702880859375",
+  "answer": "0.001",
   "expression": "convert(1, L, m^3)"
  },
  {
@@ -395,14 +395,14 @@
   "id": 57,
   "category": "units",
   "prompt": "Convert 1 mi to km.",
-  "answer": "1.60934400000000010777512216009199619293212890625",
+  "answer": "1.609344",
   "expression": "convert(1, mi, km)"
  },
  {
   "id": 58,
   "category": "units",
   "prompt": "Convert 60 mi/h to km/h.",
-  "answer": "96.560640000000006466507329605519771575927734375",
+  "answer": "96.56064",
   "expression": "convert(60, mi/h, km/h)"
  },
  {

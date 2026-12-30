@@ -27,18 +27,50 @@ SYS_TOOL = proto.SYSTEM_PROMPT + " After the tool returns a value, reply with ON
 SYS_BASE = "Solve the problem. Reply with ONLY the final numeric value, no words, no units, no explanation."
 
 _NUM_RE = re.compile(r"-?\d[\d,]*(?:\.\d+)?(?:[eE][+-]?\d+)?")
+_FRAC_RE = re.compile(r"-?\d+/\d+")
+_SUP = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺", "0123456789-+")
+
+
+def clean_text(text: str) -> str:
+    t = (text or "").translate(_SUP)
+    t = re.sub(r"\^\s*\{?\s*[-+]?\d+\s*\}?", " ", t)  # drop unit exponents like m^3
+    t = re.sub(r"(\d)\s*[×x*]\s*10\s*\^?\s*(-?\d+)", r"\1e\2", t)  # 6.6 × 10^-19 -> 6.6e-19
+    return t
+
+
+def gold_float(ans) -> float:
+    from fractions import Fraction
+
+    a = str(ans)
+    if "/" in a and " " not in a and not a.startswith("0."):
+        n, d = a.split("/", 1)
+        if n.lstrip("-").isdigit() and d.isdigit():
+            return float(Fraction(int(n), int(d)))
+    return float(a)
 
 
 def parse_number(text: str):
     if not text:
         return None
-    mt = _NUM_RE.findall(text.replace(",", ""))
-    if not mt:
+    t = clean_text(text).replace(",", "")
+    # equations like "3 * 4 = 12": only look after the last '='
+    if "=" in t:
+        t = t.rsplit("=", 1)[-1]
+    mf = _FRAC_RE.findall(t)
+    mn = _NUM_RE.findall(t)
+    if mf and (not mn or t.rfind(mf[-1]) >= t.rfind(mn[-1])):
+        try:
+            a, b = mf[-1].split("/")
+            return float(a) / float(b)
+        except Exception:
+            pass
+    if not mn:
         return None
     try:
-        return float(mt[-1])
+        return float(mn[-1])
     except Exception:
         return None
+
 
 
 def chat(url: str, messages, tools=None, max_tokens=160, retries=2):
@@ -63,7 +95,7 @@ def run_base(item, url):
     msg = out["choices"][0]["message"]
     content = msg.get("content") or ""
     got = parse_number(content)
-    gold = float(item["answer"])
+    gold = gold_float(item["answer"])
     ok = got is not None and math.isclose(got, gold, rel_tol=1e-5, abs_tol=1e-9)
     return {
         "id": item["id"], "category": item["category"], "ok": ok, "answer": item["answer"], "got": got,
@@ -112,9 +144,11 @@ def run_tool(item, url):
             last_err = res.get("error", {}).get("code", "ERROR")
         msgs.append({"role": "assistant", "content": msg.get("content") or "", "tool_calls": tcs})
         msgs.append({"role": "tool", "tool_call_id": tc.get("id", "0"), "content": json.dumps(res)})
+        if res_ok:
+            msgs.append({"role": "user", "content": "Reply with ONLY the final numeric value."})
         if not res_ok and tool_calls > 1:
             break  # already over the 1-retry budget
-    gold = float(item["answer"])
+    gold = gold_float(item["answer"])
     ok = got is not None and math.isclose(got, gold, rel_tol=1e-5, abs_tol=1e-9)
     return {
         "id": item["id"], "category": item["category"], "ok": ok, "answer": item["answer"], "got": got,

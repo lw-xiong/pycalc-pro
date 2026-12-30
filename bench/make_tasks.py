@@ -75,11 +75,11 @@ def build(seed: int = 20261230):
 
     # 15 unit conversions
     unit_pairs = [
-        ("100 km/h", "m/s", 250 / 9), ("5 km", "m", 5000), ("100 kg", "lb", 100 * 10**8 / 45359237),
-        ("100 C", "F", 212), ("32 F", "C", 0), ("1 h", "s", 3600), ("1 L", "m^3", 0.001),
-        ("1 kWh", "J", 3600000), ("1 atm", "Pa", 101325), ("1 GB", "MB", 1000),
-        ("1 GiB", "MiB", 1024), ("1 mi", "km", 1.609344), ("60 mi/h", "km/h", 96.56064),
-        ("1 bar", "kPa", 100), ("1 minute", "s", 60),
+        ("100 km/h", "m/s", Fraction(250, 9)), ("5 km", "m", Fraction(5000)), ("100 kg", "lb", Fraction(100 * 10**8, 45359237)),
+        ("100 C", "F", Fraction(212)), ("32 F", "C", Fraction(0)), ("1 h", "s", Fraction(3600)), ("1 L", "m^3", Fraction(1, 1000)),
+        ("1 kWh", "J", Fraction(3600000)), ("1 atm", "Pa", Fraction(101325)), ("1 GB", "MB", Fraction(1000)),
+        ("1 GiB", "MiB", Fraction(1024)), ("1 mi", "km", Fraction(1609344, 1000000)), ("60 mi/h", "km/h", Fraction(9656064, 100000)),
+        ("1 bar", "kPa", Fraction(100)), ("1 minute", "s", Fraction(60)),
     ]
     for src, dst, gold in unit_pairs:
         add("units", f"Convert {src} to {dst}.", fmt(gold), f"convert({src.split()[0]}, {src.split()[1]}, {dst})")

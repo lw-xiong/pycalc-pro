@@ -95,7 +95,17 @@ def handle(args: dict, calc=None) -> dict:
         expr = args.get("expression")
         if expr is None:
             return fail("PARSE", "missing 'expression'", "pass {'op':'eval','expression':'2+2'}")
-        return _compact_result(calc.eval(str(expr)).to_dict())
+        res = _compact_result(calc.eval(str(expr)).to_dict())
+        if not res.get("ok"):
+            err = res.get("error", {})
+            if err.get("code") in ("UNKNOWN_NAME", "UNIT", "PARSE"):
+                s = str(expr).lower()
+                looks_convert = any(w in s for w in (" to ", " in ", "convert", " km", " m/s", " kg", " lb", " mph", "c to", "f to"))
+                import re as _re2
+                if looks_convert or (_re.search(r"\b(km|mi|kg|lb|m/s|km/h|°?c|°?f)\b", s) is not None):
+                    err["hint"] = ("for unit conversions use op='convert' with value, from_unit, to_unit "
+                                   "(e.g. {'op':'convert','value':100,'from_unit':'km/h','to_unit':'m/s'})")
+        return res
     if op == "convert":
         val = args.get("value")
         fu = args.get("from_unit")
