@@ -12,13 +12,13 @@ zero dependencies, ~30 ms import.
 ## Install
 
 ```bash
-pip install pycalc-pro          # 3.0.0+
-# or, for the latest main:
-pip install git+https://github.com/lw-xiong/pycalc-pro.git
+pip install git+https://github.com/lw-xiong/pycalc-pro.git   # 3.0.0 from main
 ```
 
-`pip install pycalc-pro` used to pull a broken `2.0.2` (`import pycalc_pro` failed). That code is
-frozen at tag `v2-legacy`; 3.0.0 is the rewrite.
+> **PyPI note:** `pycalc-pro` on PyPI is still the broken `2.0.2` (`import pycalc_pro` fails); that
+> code is frozen at tag `v2-legacy`. 3.0.0 is tagged `v3.0.0` with a trusted-publishing workflow,
+> but the PyPI publisher entry for this repo has not been configured yet. Install from git until
+> `pip install pycalc-pro` resolves to 3.0.0.
 
 ## Quick start
 
