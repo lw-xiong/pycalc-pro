@@ -1,0 +1,702 @@
+[
+ {
+  "id": 1,
+  "category": "arithmetic",
+  "prompt": "What is 770562 * 3241?",
+  "answer": "2497391442",
+  "expression": "770562 * 3241"
+ },
+ {
+  "id": 2,
+  "category": "arithmetic",
+  "prompt": "What is 895488 * 9255?",
+  "answer": "8287741440",
+  "expression": "895488 * 9255"
+ },
+ {
+  "id": 3,
+  "category": "arithmetic",
+  "prompt": "What is 262571 * 2794?",
+  "answer": "733623374",
+  "expression": "262571 * 2794"
+ },
+ {
+  "id": 4,
+  "category": "arithmetic",
+  "prompt": "What is 480372 + 9100?",
+  "answer": "489472",
+  "expression": "480372 + 9100"
+ },
+ {
+  "id": 5,
+  "category": "arithmetic",
+  "prompt": "What is 571169 + 1838?",
+  "answer": "573007",
+  "expression": "571169 + 1838"
+ },
+ {
+  "id": 6,
+  "category": "arithmetic",
+  "prompt": "What is 350224 * 9215?",
+  "answer": "3227314160",
+  "expression": "350224 * 9215"
+ },
+ {
+  "id": 7,
+  "category": "arithmetic",
+  "prompt": "What is 480593 * 5866?",
+  "answer": "2819158538",
+  "expression": "480593 * 5866"
+ },
+ {
+  "id": 8,
+  "category": "arithmetic",
+  "prompt": "What is 683850 - 4416?",
+  "answer": "679434",
+  "expression": "683850 - 4416"
+ },
+ {
+  "id": 9,
+  "category": "arithmetic",
+  "prompt": "What is 980210 * 7146?",
+  "answer": "7004580660",
+  "expression": "980210 * 7146"
+ },
+ {
+  "id": 10,
+  "category": "arithmetic",
+  "prompt": "What is 301712 * 7769?",
+  "answer": "2344000528",
+  "expression": "301712 * 7769"
+ },
+ {
+  "id": 11,
+  "category": "arithmetic",
+  "prompt": "What is 859146 - 7114?",
+  "answer": "852032",
+  "expression": "859146 - 7114"
+ },
+ {
+  "id": 12,
+  "category": "arithmetic",
+  "prompt": "What is 377253 + 3611?",
+  "answer": "380864",
+  "expression": "377253 + 3611"
+ },
+ {
+  "id": 13,
+  "category": "arithmetic",
+  "prompt": "What is 41370 - 1793?",
+  "answer": "39577",
+  "expression": "41370 - 1793"
+ },
+ {
+  "id": 14,
+  "category": "arithmetic",
+  "prompt": "What is 428253 - 4997?",
+  "answer": "423256",
+  "expression": "428253 - 4997"
+ },
+ {
+  "id": 15,
+  "category": "arithmetic",
+  "prompt": "What is 110860 - 8505?",
+  "answer": "102355",
+  "expression": "110860 - 8505"
+ },
+ {
+  "id": 16,
+  "category": "arithmetic",
+  "prompt": "What is 109056 * 5971?",
+  "answer": "651173376",
+  "expression": "109056 * 5971"
+ },
+ {
+  "id": 17,
+  "category": "arithmetic",
+  "prompt": "What is 86739 + 8810?",
+  "answer": "95549",
+  "expression": "86739 + 8810"
+ },
+ {
+  "id": 18,
+  "category": "arithmetic",
+  "prompt": "What is 52535 + 1225?",
+  "answer": "53760",
+  "expression": "52535 + 1225"
+ },
+ {
+  "id": 19,
+  "category": "arithmetic",
+  "prompt": "What is 653955 + 7317?",
+  "answer": "661272",
+  "expression": "653955 + 7317"
+ },
+ {
+  "id": 20,
+  "category": "arithmetic",
+  "prompt": "What is 934264 * 7812?",
+  "answer": "7298470368",
+  "expression": "934264 * 7812"
+ },
+ {
+  "id": 21,
+  "category": "arithmetic",
+  "prompt": "What is 266869 + 285?",
+  "answer": "267154",
+  "expression": "266869 + 285"
+ },
+ {
+  "id": 22,
+  "category": "arithmetic",
+  "prompt": "What is 260438 * 6518?",
+  "answer": "1697534884",
+  "expression": "260438 * 6518"
+ },
+ {
+  "id": 23,
+  "category": "arithmetic",
+  "prompt": "What is 184410 * 7178?",
+  "answer": "1323694980",
+  "expression": "184410 * 7178"
+ },
+ {
+  "id": 24,
+  "category": "arithmetic",
+  "prompt": "What is 309931 * 7294?",
+  "answer": "2260636714",
+  "expression": "309931 * 7294"
+ },
+ {
+  "id": 25,
+  "category": "arithmetic",
+  "prompt": "What is 138536 + 3140?",
+  "answer": "141676",
+  "expression": "138536 + 3140"
+ },
+ {
+  "id": 26,
+  "category": "decimal_percent",
+  "prompt": "Compute 1.19 + 0.12.",
+  "answer": "1.31",
+  "expression": "1.19 + 0.12"
+ },
+ {
+  "id": 27,
+  "category": "decimal_percent",
+  "prompt": "Compute 1.83 + 0.87.",
+  "answer": "2.7",
+  "expression": "1.83 + 0.87"
+ },
+ {
+  "id": 28,
+  "category": "decimal_percent",
+  "prompt": "Compute 1.66 + 0.14.",
+  "answer": "1.8",
+  "expression": "1.66 + 0.14"
+ },
+ {
+  "id": 29,
+  "category": "decimal_percent",
+  "prompt": "Compute 1.81 + 0.94.",
+  "answer": "2.75",
+  "expression": "1.81 + 0.94"
+ },
+ {
+  "id": 30,
+  "category": "decimal_percent",
+  "prompt": "Compute 1.17 + 1.7.",
+  "answer": "2.87",
+  "expression": "1.17 + 1.7"
+ },
+ {
+  "id": 31,
+  "category": "decimal_percent",
+  "prompt": "Compute 1.35 + 1.33.",
+  "answer": "2.68",
+  "expression": "1.35 + 1.33"
+ },
+ {
+  "id": 32,
+  "category": "decimal_percent",
+  "prompt": "What is 40% of 340?",
+  "answer": "136",
+  "expression": "40% of 340"
+ },
+ {
+  "id": 33,
+  "category": "decimal_percent",
+  "prompt": "What is 25% of 657?",
+  "answer": "164.25",
+  "expression": "25% of 657"
+ },
+ {
+  "id": 34,
+  "category": "decimal_percent",
+  "prompt": "What is 20% of 437?",
+  "answer": "87.4",
+  "expression": "20% of 437"
+ },
+ {
+  "id": 35,
+  "category": "decimal_percent",
+  "prompt": "What is 60% of 821?",
+  "answer": "492.6",
+  "expression": "60% of 821"
+ },
+ {
+  "id": 36,
+  "category": "decimal_percent",
+  "prompt": "What is 30% of 837?",
+  "answer": "251.1",
+  "expression": "30% of 837"
+ },
+ {
+  "id": 37,
+  "category": "decimal_percent",
+  "prompt": "What is 40% of 357?",
+  "answer": "142.8",
+  "expression": "40% of 357"
+ },
+ {
+  "id": 38,
+  "category": "decimal_percent",
+  "prompt": "Multiply 1.2 by 2.2.",
+  "answer": "2.64",
+  "expression": "1.2 * 2.2"
+ },
+ {
+  "id": 39,
+  "category": "decimal_percent",
+  "prompt": "Multiply 2.5 by 0.4.",
+  "answer": "1",
+  "expression": "2.5 * 0.4"
+ },
+ {
+  "id": 40,
+  "category": "decimal_percent",
+  "prompt": "Multiply 2.5 by 6.5.",
+  "answer": "16.25",
+  "expression": "2.5 * 6.5"
+ },
+ {
+  "id": 41,
+  "category": "decimal_percent",
+  "prompt": "Multiply 4.8 by 0.4.",
+  "answer": "1.92",
+  "expression": "4.8 * 0.4"
+ },
+ {
+  "id": 42,
+  "category": "decimal_percent",
+  "prompt": "Multiply 2.5 by 8.4.",
+  "answer": "21",
+  "expression": "2.5 * 8.4"
+ },
+ {
+  "id": 43,
+  "category": "decimal_percent",
+  "prompt": "What is 2 raised to the power of 12?",
+  "answer": "4096",
+  "expression": "2^12"
+ },
+ {
+  "id": 44,
+  "category": "decimal_percent",
+  "prompt": "What is 2 raised to the power of 24?",
+  "answer": "16777216",
+  "expression": "2^24"
+ },
+ {
+  "id": 45,
+  "category": "decimal_percent",
+  "prompt": "What is 2 raised to the power of 24?",
+  "answer": "16777216",
+  "expression": "2^24"
+ },
+ {
+  "id": 46,
+  "category": "units",
+  "prompt": "Convert 100 km/h to m/s.",
+  "answer": "27.77777777777777856726970640011131763458251953125",
+  "expression": "convert(100, km/h, m/s)"
+ },
+ {
+  "id": 47,
+  "category": "units",
+  "prompt": "Convert 5 km to m.",
+  "answer": "5000",
+  "expression": "convert(5, km, m)"
+ },
+ {
+  "id": 48,
+  "category": "units",
+  "prompt": "Convert 100 kg to lb.",
+  "answer": "220.462262184877573645280790515244007110595703125",
+  "expression": "convert(100, kg, lb)"
+ },
+ {
+  "id": 49,
+  "category": "units",
+  "prompt": "Convert 100 C to F.",
+  "answer": "212",
+  "expression": "convert(100, C, F)"
+ },
+ {
+  "id": 50,
+  "category": "units",
+  "prompt": "Convert 32 F to C.",
+  "answer": "0",
+  "expression": "convert(32, F, C)"
+ },
+ {
+  "id": 51,
+  "category": "units",
+  "prompt": "Convert 1 h to s.",
+  "answer": "3600",
+  "expression": "convert(1, h, s)"
+ },
+ {
+  "id": 52,
+  "category": "units",
+  "prompt": "Convert 1 L to m^3.",
+  "answer": "0.001000000000000000020816681711721685132943093776702880859375",
+  "expression": "convert(1, L, m^3)"
+ },
+ {
+  "id": 53,
+  "category": "units",
+  "prompt": "Convert 1 kWh to J.",
+  "answer": "3600000",
+  "expression": "convert(1, kWh, J)"
+ },
+ {
+  "id": 54,
+  "category": "units",
+  "prompt": "Convert 1 atm to Pa.",
+  "answer": "101325",
+  "expression": "convert(1, atm, Pa)"
+ },
+ {
+  "id": 55,
+  "category": "units",
+  "prompt": "Convert 1 GB to MB.",
+  "answer": "1000",
+  "expression": "convert(1, GB, MB)"
+ },
+ {
+  "id": 56,
+  "category": "units",
+  "prompt": "Convert 1 GiB to MiB.",
+  "answer": "1024",
+  "expression": "convert(1, GiB, MiB)"
+ },
+ {
+  "id": 57,
+  "category": "units",
+  "prompt": "Convert 1 mi to km.",
+  "answer": "1.60934400000000010777512216009199619293212890625",
+  "expression": "convert(1, mi, km)"
+ },
+ {
+  "id": 58,
+  "category": "units",
+  "prompt": "Convert 60 mi/h to km/h.",
+  "answer": "96.560640000000006466507329605519771575927734375",
+  "expression": "convert(60, mi/h, km/h)"
+ },
+ {
+  "id": 59,
+  "category": "units",
+  "prompt": "Convert 1 bar to kPa.",
+  "answer": "100",
+  "expression": "convert(1, bar, kPa)"
+ },
+ {
+  "id": 60,
+  "category": "units",
+  "prompt": "Convert 1 minute to s.",
+  "answer": "60",
+  "expression": "convert(1, minute, s)"
+ },
+ {
+  "id": 61,
+  "category": "physics",
+  "prompt": "What is the kinetic energy of a 10 kg object moving at 5 m/s (in joules)?",
+  "answer": "125",
+  "expression": null
+ },
+ {
+  "id": 62,
+  "category": "physics",
+  "prompt": "What is the potential energy of a 10 kg object at 10 m height with g=9.80665 m/s^2 (in joules)?",
+  "answer": "980.665",
+  "expression": null
+ },
+ {
+  "id": 63,
+  "category": "physics",
+  "prompt": "What is the force needed to accelerate 2 kg at 3 m/s^2 (in newtons)?",
+  "answer": "6",
+  "expression": null
+ },
+ {
+  "id": 64,
+  "category": "physics",
+  "prompt": "What is the work done by 10 N over 5 m (in joules)?",
+  "answer": "50",
+  "expression": null
+ },
+ {
+  "id": 65,
+  "category": "physics",
+  "prompt": "What is the power of 100 J done in 5 s (in watts)?",
+  "answer": "20",
+  "expression": null
+ },
+ {
+  "id": 66,
+  "category": "physics",
+  "prompt": "What is the momentum of 2 kg at 3 m/s (kg m/s)?",
+  "answer": "6",
+  "expression": null
+ },
+ {
+  "id": 67,
+  "category": "physics",
+  "prompt": "What is the density of 2 kg in 4 m^3 (kg/m^3)?",
+  "answer": "0.5",
+  "expression": null
+ },
+ {
+  "id": 68,
+  "category": "physics",
+  "prompt": "What is the pressure of 100 N on 2 m^2 (in pascals)?",
+  "answer": "50",
+  "expression": null
+ },
+ {
+  "id": 69,
+  "category": "physics",
+  "prompt": "What is the acceleration from 0 to 10 m/s in 2 s (m/s^2)?",
+  "answer": "5",
+  "expression": null
+ },
+ {
+  "id": 70,
+  "category": "physics",
+  "prompt": "What is the wave speed with frequency 50 Hz and wavelength 2 m (m/s)?",
+  "answer": "100",
+  "expression": null
+ },
+ {
+  "id": 71,
+  "category": "physics",
+  "prompt": "What is the voltage across 2 ohm with 3 A current (volts)?",
+  "answer": "6",
+  "expression": null
+ },
+ {
+  "id": 72,
+  "category": "physics",
+  "prompt": "What is the photon energy for frequency 1e15 Hz (joules)?",
+  "answer": "0.000000000000000000662607015",
+  "expression": null
+ },
+ {
+  "id": 73,
+  "category": "physics",
+  "prompt": "What is the de Broglie wavelength for momentum 1e-24 kg m/s (meters)?",
+  "answer": "0.000000000662607015",
+  "expression": null
+ },
+ {
+  "id": 74,
+  "category": "physics",
+  "prompt": "What is the Coulomb force between 1 C and 1 C at 1 m (newtons)?",
+  "answer": "8987551792.3",
+  "expression": null
+ },
+ {
+  "id": 75,
+  "category": "word",
+  "prompt": "A book costs $12. A store sells 17 copies. How much money do they make?",
+  "answer": "204",
+  "expression": null
+ },
+ {
+  "id": 76,
+  "category": "word",
+  "prompt": "You drive at 65 mph for 3.5 hours. How far do you travel in miles?",
+  "answer": "227.5",
+  "expression": null
+ },
+ {
+  "id": 77,
+  "category": "word",
+  "prompt": "A shirt costs $48. It is discounted by 25%. What is the sale price in dollars?",
+  "answer": "36",
+  "expression": null
+ },
+ {
+  "id": 78,
+  "category": "word",
+  "prompt": "A rectangle is 12 cm by 7 cm. What is its area in square cm?",
+  "answer": "84",
+  "expression": null
+ },
+ {
+  "id": 79,
+  "category": "word",
+  "prompt": "What is the average of 4, 9, 15, and 20?",
+  "answer": "12",
+  "expression": null
+ },
+ {
+  "id": 80,
+  "category": "word",
+  "prompt": "A tank holds 240 liters. After using 3/8 of it, how many liters remain?",
+  "answer": "150",
+  "expression": null
+ },
+ {
+  "id": 81,
+  "category": "word",
+  "prompt": "A train travels 324 km in 4 hours. What is its average speed in km/h?",
+  "answer": "81",
+  "expression": null
+ },
+ {
+  "id": 82,
+  "category": "word",
+  "prompt": "A recipe needs 2.5 cups of flour per batch. How many cups for 6 batches?",
+  "answer": "15",
+  "expression": null
+ },
+ {
+  "id": 83,
+  "category": "word",
+  "prompt": "A $85 item is bought with 6% sales tax. What is the total in dollars?",
+  "answer": "90.1",
+  "expression": null
+ },
+ {
+  "id": 84,
+  "category": "word",
+  "prompt": "You buy 3 items at $7.50 each and 2 items at $4.25 each. What is the total in dollars?",
+  "answer": "31",
+  "expression": null
+ },
+ {
+  "id": 85,
+  "category": "word",
+  "prompt": "A worker earns $18 per hour and works 7.5 hours. How much do they earn in dollars?",
+  "answer": "135",
+  "expression": null
+ },
+ {
+  "id": 86,
+  "category": "word",
+  "prompt": "A pool is filled at 15 liters per minute for 40 minutes. How many liters are added?",
+  "answer": "600",
+  "expression": null
+ },
+ {
+  "id": 87,
+  "category": "word",
+  "prompt": "If 5 pens cost $12.50, what does 1 pen cost in dollars?",
+  "answer": "2.5",
+  "expression": null
+ },
+ {
+  "id": 88,
+  "category": "word",
+  "prompt": "A car uses 8 liters per 100 km. How many liters for 350 km?",
+  "answer": "28",
+  "expression": null
+ },
+ {
+  "id": 89,
+  "category": "word",
+  "prompt": "A number is increased by 30% to become 91. What was the original number?",
+  "answer": "70",
+  "expression": null
+ },
+ {
+  "id": 90,
+  "category": "word",
+  "prompt": "Three friends split a $58.50 bill equally. How much does each pay in dollars?",
+  "answer": "19.5",
+  "expression": null
+ },
+ {
+  "id": 91,
+  "category": "word",
+  "prompt": "A box has 6 rows of 8 apples, and 5 apples are removed. How many remain?",
+  "answer": "43",
+  "expression": null
+ },
+ {
+  "id": 92,
+  "category": "word",
+  "prompt": "What is 75% of 240?",
+  "answer": "180",
+  "expression": null
+ },
+ {
+  "id": 93,
+  "category": "word",
+  "prompt": "A 120-liter mixture is 25% juice. How many liters of juice are in it?",
+  "answer": "30",
+  "expression": null
+ },
+ {
+  "id": 94,
+  "category": "word",
+  "prompt": "A worker makes 120 parts in 8 hours. How many parts per hour?",
+  "answer": "15",
+  "expression": null
+ },
+ {
+  "id": 95,
+  "category": "word",
+  "prompt": "The perimeter of a square is 36 cm. What is its side length in cm?",
+  "answer": "9",
+  "expression": null
+ },
+ {
+  "id": 96,
+  "category": "word",
+  "prompt": "A $200 phone loses 15% of its value. What is it worth in dollars?",
+  "answer": "170",
+  "expression": null
+ },
+ {
+  "id": 97,
+  "category": "word",
+  "prompt": "A bus travels 180 km at 60 km/h. How many hours does the trip take?",
+  "answer": "3",
+  "expression": null
+ },
+ {
+  "id": 98,
+  "category": "word",
+  "prompt": "Two numbers add to 45. One is 17. What is the other?",
+  "answer": "28",
+  "expression": null
+ },
+ {
+  "id": 99,
+  "category": "word",
+  "prompt": "A shop sells 250 items at $12 each and pays $1800 in costs. What is the profit in dollars?",
+  "answer": "1200",
+  "expression": null
+ },
+ {
+  "id": 100,
+  "category": "word",
+  "prompt": "You save $45 per week. How many weeks to save $585?",
+  "answer": "13",
+  "expression": null
+ }
+]

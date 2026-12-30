@@ -32,8 +32,9 @@ symbolic = ["sympy>=1.12"]
 Homepage = "https://github.com/lw-xiong/pycalc-pro"
 
 [tool.setuptools]
-py-modules = ["pycalc", "pycalc_cli", "pycalc_numeric", "pycalc_ops", "pycalc_parse", "pycalc_result", "pycalc_units", "pycalc_physics", "pycalc_verify"]
+py-modules = ["pycalc", "pycalc_cli", "pycalc_numeric", "pycalc_ops", "pycalc_parse", "pycalc_result", "pycalc_units", "pycalc_physics", "pycalc_verify", "pycalc_protocol", "pycalc_mcp"]
 
 
 [project.scripts]
 pycalc = "pycalc_cli:main"
+pycalc-mcp = "pycalc_mcp:main"

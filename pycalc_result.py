@@ -21,7 +21,7 @@ class CalcError:
         if self.hint:
             d["hint"] = self.hint
         if self.span is not None:
-            d["span"] = list(self.span)
+            d["span"] = [self.span, self.span + 1] if isinstance(self.span, int) else list(self.span)
         return d
 
 

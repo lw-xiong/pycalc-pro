@@ -1,0 +1,2 @@
+{"id": 1, "category": "arithmetic", "ok": false, "answer": "2497391442", "got": 100622225.0, "raw": "100622225", "completion_tokens": 10, "valid_call": null, "retries": 0, "tool_calls": 0}
+{"id": 2, "category": "arithmetic", "ok": false, "answer": "8287741440", "got": 8480000000.0, "raw": "8480000000", "completion_tokens": 11, "valid_call": null, "retries": 0, "tool_calls": 0}

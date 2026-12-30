@@ -570,7 +570,7 @@ def evaluate(node):
         if lname in _phys.FUNCS:
             fn, lo, hi = _phys._FUNCS[lname]
             if not (lo <= len(args) <= hi):
-                _err("PARSE", f"{name}() expects {lo}{'' if lo == hi else '..' + str(hi)} argument(s), got {len(args)}", f"call {name}() with SI arguments", span)
+                _err("PARSE", f"{name}() expects {lo}{'' if lo == hi else '..' + str(hi)} argument(s), got {len(args)}", f"call {name}() with SI arguments")
             vals = [evaluate(a) for a in args]
             return fn(*vals)
         if lname in ("sin", "cos", "tan") and len(args) == 1 and _has_pi(args[0]):
