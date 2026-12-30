@@ -4,40 +4,36 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pycalc-pro"
-version = "2.1.0"
-description = "PyCalc Pro – High-performance math engine with physics, units, and sequence operations."
+version = "3.0.0.dev0"
+description = "Exact numeric coprocessor for small language models — forgiving math parsing, exact rational arithmetic, typed repairable errors."
 authors = [
-    { name = "Li Wen Xiong (李文雄)", email = "lwx.src@gmail.com" }
+    { name = "Alexander Davin Kristanto", email = "lwx.src@gmail.com" },
 ]
-license = "BSD-3-Clause"
+license = "MIT"
 readme = "README.md"
-requires-python = ">=3.8"
-dependencies = [
-    "numpy",
-    "scipy",
-    "pint",
-]
+requires-python = ">=3.10"
+dependencies = []
 classifiers = [
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Operating System :: OS Independent",
     "Intended Audience :: Developers",
-    "Intended Audience :: Science/Research",
-    "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Scientific/Engineering :: Mathematics",
-    "Topic :: Scientific/Engineering :: Physics",
-    "Topic :: Software Development :: Libraries :: Python Modules"
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 
 [project.optional-dependencies]
-gpu = ["cupy"]
-numba = ["numba"]
+units = ["pint>=0.22"]
+symbolic = ["sympy>=1.12"]
 
 [project.urls]
 Homepage = "https://github.com/lw-xiong/pycalc-pro"
 
-[tool.setuptools.packages.find]
-include = ["pycalc_pro*"]
+[tool.setuptools]
+py-modules = ["pycalc", "pycalc_cli", "pycalc_numeric", "pycalc_ops", "pycalc_parse", "pycalc_result"]
+
 
 [project.scripts]
-pycalc = "pycalc_pro.interface.cli:main"
+pycalc = "pycalc_cli:main"

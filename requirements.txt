@@ -1,5 +1,2 @@
-numpy
-numba
-scipy
-pint
-cupy
+-e .
+pytest

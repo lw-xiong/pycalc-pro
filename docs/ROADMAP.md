@@ -78,22 +78,28 @@ What stays valid from v1: truth pass first, exactness-first numeric model, LLM-s
 
 ## 4. Architecture
 
+Flat top-level modules at repo root (no `pycalc_pro/` package folder — the repo *is* the project);
+all importable via `import pycalc` and the `pycalc_*` modules.
+
 ```
-pycalc_pro/
-  __init__.py        # exports Calc, CalcResult, CalcError, __version__; imports nothing heavy
-  numeric.py         # exact value model, coercion, formatting (sig figs, fractions, units)
-  parse.py           # tolerant normalizer + safe AST parser with spans (no eval)
-  ops.py             # arithmetic, functions, stats, combinatorics (each with canonical expr)
-  sequences.py       # primes, fibonacci, gcd/lcm, factorization
-  physics.py         # curated formulas + dimension metadata (small, each oracle-tested)
-  units.py           # optional pint adapter + tiny builtin dimension checks
-  verify.py          # check a claimed number/unit/equation against recomputation
-  protocol.py        # single source of truth for: JSON schema, MCP tool def, text protocol
-  cli.py             # `pycalc "expr"`, `pycalc verify ...`; piped stdin safe; no REPL loop bug
-  mcp_server.py      # stdio MCP server over protocol.py
-bench/               # eval harness + datasets + results (outside package)
-docs/                # this file, precision contract, benchmark method
+pycalc.py          # public facade: Calc, CalcResult, CalcError, PyCalcAI alias
+pycalc_result.py   # CalcResult / CalcError / EvalError
+pycalc_numeric.py  # exact value model (int | Fraction), 50-digit Decimal for inexact values
+pycalc_parse.py    # tolerant normalizer + safe recursive-descent parser (spans, no eval)
+pycalc_ops.py      # evaluator + builtin functions + Calc class
+pycalc_cli.py      # `pycalc "expr"`, `pycalc --json "expr"`; stdin safe
+pycalc_physics.py  # curated formulas + dimension metadata (Phase 2)
+pycalc_units.py    # optional pint adapter + builtin dimension checks (Phase 2)
+pycalc_verify.py   # claim checking against recomputation (Phase 2)
+pycalc_protocol.py # one source of truth: JSON schema, MCP tool def, text protocol (Phase 3)
+pycalc_mcp.py      # stdio MCP server over pycalc_protocol (Phase 3)
+tests/             # pytest suite
+bench/             # eval harness + datasets + results (Phase 4)
+docs/              # this file, precision contract, benchmark method
 ```
+
+License: MIT (© Alexander Davin Kristanto). pyproject `py-modules` lists the flat modules; generic
+names like `core.py`/`parse.py` are avoided because pip installs top-level modules into site-packages.
 
 **Differentiators implemented in code, not README:**
 1. `parse.py` normalizes LLM math (`^`, `×÷−`, `3x`, `%`, `20% of 50`, `5 km/h in m/s`, percent change, comma thousands, `1.2e-3`, unicode).
