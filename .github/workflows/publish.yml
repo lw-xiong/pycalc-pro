@@ -39,6 +39,8 @@ jobs:
           python -m build
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip_existing: true
       - name: Upload distributions
         uses: actions/upload-artifact@v4
         with:
