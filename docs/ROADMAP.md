@@ -172,3 +172,18 @@ Rough effort in focused work sessions; gates are binary and must be shown before
 ## 8. Definition of done for 3.0.0
 
 A small model running locally can call one tool, get an exact or explicitly-inexact answer with units and steps, recover from a typed error in one retry, and a committed benchmark report shows what that changed — on a stdlib-only package that is under 50 ms to import and does not lie in its README.
+
+---
+
+## 9. Status at 3.0.0 release (gates as measured)
+
+| Phase | State | Evidence |
+| :--- | :--- | :--- |
+| 0 truth pass | done | `v2-legacy` tag; README rewritten; old CLI EOF bug fixed in `bfa6894` |
+| 1 exact core + parser | done | `4f13a4e`; 93 gate tests; `0.1+0.2=0.3`, `2^10=1024`, `20% of 50=10`, `sin(pi/2)=1`; fuzz 1500 inputs no INTERNAL |
+| 2 ops/physics/units/verify | done | `493110a`; unit + 20 physics formulas with `FORMULAS` metadata and oracles; `Calc.verify` |
+| 3 protocol + MCP + repair loop | done | `3c899f1`; 92% valid calls ≤1 retry on 2B model / 100 tasks; 164 tests |
+| 4 benchmark | done | `f7c8a61`, `d1d2abc`; 4 models paired: 0.5B 34→63, 1.5B 60→88, 2B 51→90, 4B 48→93; per-item JSONL + RESULTS.md |
+| 5 release 3.0.0 | code complete; PyPI publish blocked | tag `v3.0.0`, wheel `pycalc_pro-3.0.0-py3-none-any.whl` (29 KB, 11 modules) installs clean; publish workflow fails `invalid-publisher` until lwx adds the PyPI trusted publisher (repo `lw-xiong/pycalc-pro`, workflow `publish.yml`, environment `pypi`) |
+
+Known gaps kept visible: 0.5B model valid-call rate 62%; 1.5B/4B valid-call 87–89% below the 90% gate (mostly skipping the tool on word problems); one task set / one seed / greedy decoding only.
