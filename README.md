@@ -4,11 +4,13 @@
 
 </div>
 
+https://github.com/user-attachments/assets/a5d24b6f-0321-4390-bd60-927fd0e7063d
+
 <div align="center">
 
 **Exact math for small language models — one tool call, exact values, zero dependencies.**
 
-[Watch the 13-second demo (MP4)](docs/assets/hero-film.mp4?raw=true)
+[Download the 13-second demo (MP4)](docs/assets/hero-film.mp4?raw=true)
 
 [![Version](https://img.shields.io/badge/version-v3.0.0-e06c4f?style=flat-square)](https://github.com/lw-xiong/pycalc-pro/releases)
 [![PyPI](https://img.shields.io/pypi/v/pycalc-pro?style=flat-square&color=e06c4f)](https://pypi.org/project/pycalc-pro/)
