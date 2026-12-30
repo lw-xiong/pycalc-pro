@@ -292,6 +292,11 @@ Type 'compute 2 + 3' to calculate expressions.
         else:
             super().do_help(arg)
     
+    def do_EOF(self, arg):
+        """Exit cleanly when stdin closes."""
+        print()
+        return True
+
     def do_exit(self, arg):
         """Exit the calculator"""
         print("Thank you for using PyCalc Pro. Goodbye!")
