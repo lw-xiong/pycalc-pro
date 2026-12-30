@@ -1,7 +1,7 @@
 """PyCalc Pro public facade: `import pycalc; pycalc.Calc().eval("2 + 2")`."""
 from __future__ import annotations
 
-__version__ = "3.0.0.dev0"
+__version__ = "3.0.0"
 
 from pycalc_ops import Calc
 from pycalc_result import CalcError, CalcResult

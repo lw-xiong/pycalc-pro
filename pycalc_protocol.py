@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 TOOL_NAME = "calc"
-VERSION = "3.0.0.dev0"
+VERSION = "3.0.0"
 
 DESCRIPTION = (
     "Exact math calculator. Use it for every arithmetic, percentage, unit, physics, or verification "
