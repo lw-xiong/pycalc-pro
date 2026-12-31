@@ -113,13 +113,13 @@ def _tokenize_unit(u: str):
         if c.isspace():
             i += 1
             continue
-        if c in "*/":
-            toks.append(c)
-            i += 1
-            continue
         if u.startswith("**", i):
             toks.append("^")
             i += 2
+            continue
+        if c in "*/":
+            toks.append(c)
+            i += 1
             continue
         if c == "^":
             toks.append("^")
