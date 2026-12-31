@@ -62,6 +62,16 @@ def test_unit_conversions_exact(expr, value, exact):
     assert r.exact is exact
 
 
+def test_double_star_unit_conversions():
+    assert punits.convert(1, "km**2", "m**2") == 1_000_000
+    assert punits.convert(1, "m^3", "cm**3") == 1_000_000
+
+
+def test_double_star_unit_dimensions():
+    assert punits.same_dimension("kg*m/s**2", "N")
+    assert not punits.same_dimension("m**2", "m")
+
+
 @pytest.mark.parametrize(
     "expr,approx",
     [
